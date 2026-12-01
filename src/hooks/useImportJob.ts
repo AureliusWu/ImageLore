@@ -28,6 +28,7 @@ export function useImportJob(
   const bufferedRef = useRef<ImportProgress[]>([]);
   const startWaitersRef = useRef<Array<() => void>>([]);
   const doneWaitersRef = useRef<Array<() => void>>([]);
+  const listenerReadyRef = useRef<Promise<string | null> | null>(null);
   const onDoneRef = useRef(onDone);
   const statusRef = useRef(setStatus);
 
@@ -81,7 +82,7 @@ export function useImportJob(
     if (!isTauri) return;
     let disposed = false;
     let unlisten: (() => void) | undefined;
-    listen<ImportProgress>("imagelore://import-progress", (event) => {
+    const ready = listen<ImportProgress>("imagelore://import-progress", (event) => {
       const next = event.payload;
       if (jobRef.current === 0) {
         if (startingRef.current) bufferedRef.current.push(next);
@@ -90,12 +91,22 @@ export function useImportJob(
       if (next.job_id === jobRef.current) applyProgress(next);
     })
       .then((fn) => {
-        if (disposed) fn();
-        else unlisten = fn;
+        if (disposed) {
+          fn();
+          return "导入进度监听已关闭";
+        }
+        unlisten = fn;
+        return null;
       })
-      .catch((e) => statusRef.current("导入进度监听启动失败：" + String(e)));
+      .catch((e) => {
+        const reason = String(e);
+        statusRef.current("导入进度监听启动失败：" + reason);
+        return reason;
+      });
+    listenerReadyRef.current = ready;
     return () => {
       disposed = true;
+      if (listenerReadyRef.current === ready) listenerReadyRef.current = null;
       unlisten?.();
     };
   }, [applyProgress]);
@@ -112,6 +123,13 @@ export function useImportJob(
       setProgress(empty);
       statusRef.current(label);
       try {
+        if (isTauri) {
+          const ready = listenerReadyRef.current;
+          if (!ready) throw new Error("导入进度监听尚未启动");
+          const failure = await ready;
+          if (failure) throw new Error("导入进度监听启动失败：" + failure);
+          if (listenerReadyRef.current !== ready) throw new Error("导入进度监听已关闭");
+        }
         const id = await starter();
         jobRef.current = id;
         setProgress((p) => ({ ...p, job_id: id }));

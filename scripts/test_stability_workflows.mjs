@@ -1011,6 +1011,68 @@ for (const kind of ["Import", "Semantic"]) {
   });
 }
 
+test("import waits for its listener and consumes a terminal emitted before start returns", async () => {
+  const registration = deferred();
+  let listener;
+  let starts = 0;
+  let completions = 0;
+  const hook = hookHarness("useImportJob", {}, undefined, {
+    listen: (_event, callback) => {
+      listener = callback;
+      return registration.promise;
+    },
+  });
+  const callbacks = [() => completions++, () => {}];
+  const start = hook.render(...callbacks).start("importing", async () => {
+    starts++;
+    listener({
+      payload: {
+        job_id: 7,
+        processed: 1,
+        total: 1,
+        added: 1,
+        skipped: 0,
+        duplicates: 0,
+        failed: 0,
+        last_id: 1,
+        current_name: "",
+        done: true,
+        cancelled: false,
+      },
+    });
+    return 7;
+  });
+  await Promise.resolve();
+  assert.equal(starts, 0, "an import must not finish before its progress listener is registered");
+  registration.resolve(() => {});
+  assert.equal(await start, true);
+  assert.equal(completions, 1);
+  assert.equal(hook.render(...callbacks).active, false);
+});
+
+test("import listener failure refuses native work and leaves cancellation unblocked", async () => {
+  let starts = 0;
+  let status = "";
+  const hook = hookHarness("useImportJob", {}, undefined, {
+    listen: async () => {
+      throw new Error("listener unavailable");
+    },
+  });
+  const callbacks = [() => {}, (value) => (status = value)];
+  const job = hook.render(...callbacks);
+  assert.equal(
+    await job.start("importing", async () => {
+      starts++;
+      return 7;
+    }),
+    false,
+  );
+  assert.equal(starts, 0);
+  assert.equal(hook.render(...callbacks).active, false);
+  assert.match(status, /listener unavailable/);
+  await job.cancel();
+});
+
 test("semantic start waits until its terminal listener is registered before dispatching a native job", async () => {
   const registration = deferred();
   let starts = 0;
