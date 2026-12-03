@@ -31,10 +31,11 @@ ImageLore 是一个 local-first 的 AI 视觉生成记忆库，用于保存图�
 
 ```bash
 npm ci
-npm run format
 npm run check
 npm run tauri:dev
 ```
+
+`npm run check` 包含只读格式校验和 PowerShell 脚本测试；只有要主动整理源码格式时才运行 `npm run format`，它会改写文件。
 
 Windows 构建：
 
