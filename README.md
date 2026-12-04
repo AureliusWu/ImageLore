@@ -29,6 +29,8 @@ ImageLore 是一个 local-first 的 AI 视觉生成记忆库，用于保存图�
 
 ## 开发与验证
 
+前端与检查脚本使用 Node.js 22、Python 3.14；完整检查和桌面开发使用 Windows。Rust 工具链版本见 `rust-toolchain.toml`。
+
 ```bash
 npm ci
 npm run check
@@ -50,6 +52,7 @@ npm run tauri:build
 - `VERSION`：当前应用版本唯一事实源。
 - `npm run version:sync` / `npm run version:check`：同步和校验 npm、Tauri、Cargo、前端与 README 版本。
 - `docs/DATA_AND_NETWORK.md`：本地数据、联网与隐私边界。
+- `.env.example`：可选的 Vision API Key 变量名，由启动桌面进程的环境提供，也可在应用内填写。
 - `docs/releases/`：发行说明与已知限制。
 - `CHANGELOG.md` / `ROADMAP.md`：历史与后续规划。
 

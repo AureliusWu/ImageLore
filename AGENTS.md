@@ -9,8 +9,9 @@ ImageLore 是本地优先的视觉生成资料与提示词管理工具，主要�
 ## 事实源
 
 - 当前版本：`VERSION`。
-- npm 依赖与脚本：`package.json` / `package-lock.json`。
-- 桌面端配置：`src-tauri/`。
+- npm 依赖与脚本：`package.json` / `package-lock.json`，包含开发期的 Biome。
+- 桌面端配置与锁文件：`src-tauri/`；Rust 工具链见 `rust-toolchain.toml`。
+- 可选的 Vision 进程变量：`.env.example`；密钥也可在应用内填写。
 - 浏览器扩展：`browser-extension/`。
 - 版本历史：`CHANGELOG.md`。
 - 长期设计、迁移和发行说明：`docs/`。
@@ -18,6 +19,8 @@ ImageLore 是本地优先的视觉生成资料与提示词管理工具，主要�
 不要在多个文件里复制一套新的版本事实；版本变化应通过现有版本同步脚本维护。
 
 ## 修改前最低要求
+
+使用 Node.js 22 安装锁定依赖。Windows 完整检查还使用 Python 3.14。
 
 ```bash
 npm ci

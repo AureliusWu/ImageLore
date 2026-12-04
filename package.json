@@ -25,8 +25,8 @@
     "test:stability": "node --experimental-strip-types --test scripts/test_stability_workflows.mjs",
     "test:shortcut": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/test_desktop_shortcut.ps1",
     "test:runtime": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/test_publish_desktop_runtime.ps1",
-    "format": "npx --yes @biomejs/biome@2.5.14 format --write src browser-extension scripts vite.config.ts --files-ignore-unknown=true",
-    "format:check": "npx --yes @biomejs/biome@2.5.14 format src browser-extension scripts vite.config.ts --files-ignore-unknown=true",
+    "format": "biome format --write src browser-extension scripts vite.config.ts --files-ignore-unknown=true",
+    "format:check": "biome format src browser-extension scripts vite.config.ts --files-ignore-unknown=true",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
@@ -36,6 +36,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.14",
     "@tauri-apps/cli": "2.12.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
