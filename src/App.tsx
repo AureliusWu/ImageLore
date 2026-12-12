@@ -1563,20 +1563,6 @@ export default function App() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (modal) {
-          setModal(null);
-          return;
-        }
-        if (parentOpen) {
-          setParentOpen(false);
-          return;
-        }
-        if (managerOpen) {
-          setManagerOpen(false);
-          return;
-        }
-      }
       if (modal || parentOpen || managerOpen) return;
       const typing = isTextEntry(e.target);
       if (e.ctrlKey && e.key.toLowerCase() === "f") {

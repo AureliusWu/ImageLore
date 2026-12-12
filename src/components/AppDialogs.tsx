@@ -63,7 +63,7 @@ export function AppDialogs({
         <label className="modal-field">
           <span>标签</span>
           <input
-            autoFocus
+            data-dialog-focus
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="角色, 卧室, 参考图"

@@ -2,6 +2,7 @@
 
 ## 1.0.1-dev — Data-integrity maintenance
 
+- Keep keyboard navigation within the active dialog. Focus the search or tag field on entry and return focus to the opener when the dialog closes.
 - Refuse Save As aliases by comparing opened file handles before truncation; keep the same handles for copying, preserve source permissions, and cover hard links, symbolic links and normal overwrite behavior with synthetic files.
 - Recheck autosave after an acknowledged baseline change so edits reverted during an in-flight ordinary save or revision are persisted without another manual save.
 - Count every occurrence of single-target version markers and reject duplicated README headings; add version-target regressions to the required project checks.

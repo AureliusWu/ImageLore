@@ -1,3 +1,4 @@
+import { DialogFrame } from "./DialogFrame";
 import { useEffect, useMemo, useState } from "react";
 import type {
   BackupRecord,
@@ -127,14 +128,14 @@ export function LibraryManager({
   const collectionMap = useMemo(() => new Map(collections.map((x) => [x.id, x])), [collections]);
   if (!open) return null;
   return (
-    <div className="modal-backdrop">
-      <section className="modal library-manager glass-surface" role="dialog" aria-modal="true">
+    <DialogFrame title="资料库管理" onClose={onClose}>
+      <section className="modal library-manager glass-surface">
         <div className="modal-head">
           <div>
             <strong>资料库管理</strong>
             <p>维护安全、命名规范、保存视图与资料库健康。</p>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <button className="icon-button" aria-label="关闭对话框" onClick={onClose}>
             ×
           </button>
         </div>
@@ -766,6 +767,6 @@ export function LibraryManager({
           </button>
         </div>
       </section>
-    </div>
+    </DialogFrame>
   );
 }
