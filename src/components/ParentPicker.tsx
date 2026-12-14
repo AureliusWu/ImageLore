@@ -1,3 +1,4 @@
+import { DialogFrame } from "./DialogFrame";
 import type { AssetSummary } from "../types";
 
 export function ParentPicker({
@@ -29,14 +30,14 @@ export function ParentPicker({
 }) {
   if (!open) return null;
   return (
-    <div className="modal-backdrop">
-      <section className="modal parent-picker glass-surface" role="dialog" aria-modal="true">
+    <DialogFrame title={title} onClose={onClose}>
+      <section className="modal parent-picker glass-surface">
         <div className="modal-head">
           <div>
             <strong>{title}</strong>
             <p>{description}</p>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <button className="icon-button" aria-label="关闭对话框" onClick={onClose}>
             ×
           </button>
         </div>
@@ -44,7 +45,7 @@ export function ParentPicker({
           <label className="parent-search">
             <span>搜索</span>
             <input
-              autoFocus
+              data-dialog-focus
               value={query}
               onChange={(e) => onQuery(e.target.value)}
               placeholder="文件名、提示词、标签或模型"
@@ -57,6 +58,7 @@ export function ParentPicker({
               results.map((a) => (
                 <button
                   key={a.id}
+                  aria-pressed={choice === a.id}
                   className={choice === a.id ? "selected" : ""}
                   onClick={() => onChoice(a.id)}
                 >
@@ -79,6 +81,6 @@ export function ParentPicker({
           </button>
         </div>
       </section>
-    </div>
+    </DialogFrame>
   );
 }
