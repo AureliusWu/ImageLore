@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AssetRecord, AssetSummary } from "../types";
 import { AssetContextMenu, type AssetMenuAction } from "./AssetContextMenu";
-import { clampZoom, zoomFromWheel } from "../previewWorkflow";
+import { bindPreviewWheel, clampZoom } from "../previewWorkflow";
 
 type PreviewMode = "fit" | "actual";
 const bytes = (n: number | null) =>
@@ -91,12 +91,13 @@ export function PreviewPane({
     setZoom(100);
     onMode("actual");
   };
-  const wheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (!src) return;
-    e.preventDefault();
-    if (e.deltaY === 0) return;
-    setActual(zoomFromWheel(zoom, e.deltaY, mode));
-  };
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !src) return;
+    return bindPreviewWheel(stage, setZoom, () => {
+      if (mode !== "actual") onMode("actual");
+    });
+  }, [src, mode, onMode]);
   const doubleClick = () => (mode === "fit" ? actual() : fit());
   const pointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (mode !== "actual" || e.button !== 0) return;
@@ -176,7 +177,6 @@ export function PreviewPane({
       <div
         ref={stageRef}
         className={`image-stage ${mode} ${panning ? "panning" : ""}`}
-        onWheel={wheel}
         onPointerDown={pointerDown}
         onPointerMove={pointerMove}
         onPointerUp={pointerUp}

@@ -7,6 +7,7 @@ import { BACKUP_CHECK_INTERVAL_MS, startBackupSchedule } from "../src/backupWork
 import {
   MIN_ZOOM,
   MAX_ZOOM,
+  bindPreviewWheel,
   clampZoom,
   zoomFromWheel,
   nextAssetIndex,
@@ -26,6 +27,36 @@ test("wheel zoom uses stable steps and ignores zero-delta events", () => {
   assert.equal(zoomFromWheel(210, -1, "actual"), 235);
   assert.equal(zoomFromWheel(30, 1, "actual"), 25);
   assert.equal(zoomFromWheel(175, 0, "actual"), 175);
+});
+
+test("preview wheel consumes only vertical zoom and keeps batched deltas in order", () => {
+  const stage = new EventTarget();
+  const updates = [];
+  let activations = 0;
+  const detach = bindPreviewWheel(
+    stage,
+    (update) => updates.push(update),
+    () => activations++,
+  );
+  const dispatch = (deltaY, cancelled = false) => {
+    const event = Object.assign(new Event("wheel", { cancelable: true }), { deltaY });
+    if (cancelled) event.preventDefault();
+    stage.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(dispatch(0), false);
+  assert.equal(dispatch(NaN), false);
+  dispatch(-1, true);
+  assert.equal(activations, 0);
+  for (const delta of [-1, -1, -1]) assert.equal(dispatch(delta), true);
+  assert.equal(
+    updates.reduce((zoom, update) => update(zoom), 100),
+    130,
+  );
+  assert.equal(activations, 3);
+  detach();
+  assert.equal(dispatch(1), false);
+  assert.equal(updates.length, 3);
 });
 
 test("gallery navigation clamps at ends and recovers when current item is missing", () => {

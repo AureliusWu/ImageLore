@@ -14,6 +14,24 @@ export const zoomFromWheel = (zoom: number, deltaY: number, mode: PreviewModeVal
   return clampZoom(base + (deltaY < 0 ? 1 : -1) * zoomStepFor(base));
 };
 
+// React's delegated wheel listener is passive. Only intercept vertical zoom on the image stage.
+export function bindPreviewWheel(
+  stage: HTMLElement,
+  setZoom: (update: (zoom: number) => number) => void,
+  onZoom: () => void,
+) {
+  const wheel = (event: WheelEvent) => {
+    const { deltaY } = event;
+    if (event.defaultPrevented || !Number.isFinite(deltaY) || deltaY === 0) return;
+    event.preventDefault();
+    // Fit resets zoom to 100. Functional updates preserve every tick within a render.
+    setZoom((previous) => zoomFromWheel(previous, deltaY, "actual"));
+    onZoom();
+  };
+  stage.addEventListener("wheel", wheel, { passive: false });
+  return () => stage.removeEventListener("wheel", wheel);
+}
+
 export const nextAssetIndex = (length: number, currentIndex: number, direction: -1 | 1) => {
   if (length <= 0) return -1;
   const start =
